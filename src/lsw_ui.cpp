@@ -2121,10 +2121,11 @@ Gauge gaugeOf(const cfg::Hud& h, const Live& live) {
         g.gates = fwd;
         g.revCol = revCol && fwd > 0;
         g.revShared = revShared && fwd > 0;
-        // Beside the plate, level with the middle of it. The width is the sentence's own, and only the
-        // drawer knows how wide the game's font makes it.
+        // Underneath the plate, level with its left edge: the warnings belong to the instrument they came off,
+        // and beside it they read as a separate thing floating over the game. The width is the sentence's own,
+        // and only the drawer knows how wide the game's font makes it.
         if (h.note && live.note && *live.note) {
-            g.note = Rect{x + w + 0.006f, top + (hh - noteH) * 0.5f, 0.0f, noteH};
+            g.note = Rect{x, top + hh + 0.004f * s, 0.0f, noteH};
         }
         // A third of the plate's own height, which is where the reference's numeral sits: big enough that the
         // gear is read before the eye has found it, small enough that the capsule still has air around it.

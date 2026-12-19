@@ -1253,11 +1253,12 @@ int main() {
         g.note = "clutch not in";
         {
             const ui::Gauge said = ui::gaugeOf(h, g);
-            check(said.note.h > 0 && said.note.y >= said.panel.y &&
-                      said.note.y + said.note.h <= said.panel.y + said.panel.h + 0.001f,
-              "a refusal gets a line of its own, level with the column it belongs to");
-            check(said.note.x >= said.panel.x + said.panel.w,
-                  "and it stands beside the plate rather than pushing the bars out of the way");
+            check(said.note.h > 0 && said.note.y >= said.panel.y + said.panel.h,
+                  "a refusal gets a line of its own underneath the plate");
+            check(said.note.y + said.note.h <= 0.998f,
+                  "and it stays on the screen rather than running off the bottom of it");
+            check(said.note.x >= said.panel.x - 0.0005f && said.note.x <= said.panel.x + 0.0005f,
+                  "and it stands under the plate's own left edge rather than beside it");
             // The bars are centred in the plate, so a width that moved with the message would move them
             // too - and a bar jumping sideways as the mod starts talking is a false reading.
             check(said.panel.w - home.panel.w < 0.0005f && home.panel.w - said.panel.w < 0.0005f &&
