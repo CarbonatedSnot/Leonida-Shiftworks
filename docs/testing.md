@@ -1358,6 +1358,55 @@ The checklist a build needs before it can be called done, with a controller and 
     on the plate, `reverse` with no `stalled` after it, and the new pedal line read against what the car did - the
     first answer this build can give to "I pulled the clutch in and it still went".
 
+45. **Reverse meshed, the clutch came up, the gas went down, and the car stayed put - so the plate now says what
+    pulls it away.**
+
+    The driver's report: *i have to use the brake button aka the games reverse button without the mod to make the
+    car go backwards*. The first thing to settle was whether LSW's reverse selection was even working, because
+    `LSW: reverse - asked 0` reads like a refusal. It is not - it is the acceptance note `accept()` writes for a
+    gear that went in, and the line after it in `F:\VODKA\mods\ViceHook.log` proves the box arrived: `asked for
+    0, in 0 wanting 0, allowed 0..0, limiter 6, drive state 1 cut 0 clutch 1.00, rpm 924, throttle 1.00, grip
+    100%, pedal 0%, settled`. Reverse was in, the clutch was up, LSW's own torque was at its whole and the
+    throttle was down - and lines 95 to 126 hold that state, stationary at idle revs, for the better part of a
+    minute. A second car did the same (`0x260D72740`), and there the only interval in which it moved at all was
+    one with `throttle 0.00` and `cut 1`: the brake.
+
+    So the fault was never in the ask, and four hypotheses died on the evidence rather than on argument. The ask
+    window reached the bridge (`allowed 0..0`). The limiter was not clamping reverse (`limiter 6` left alone while
+    pinned 0..0). The ratio was not positive (`ratios 0:-2.85` - the game already holds the number it needs). And
+    LSW was not cutting torque or stalling the engine (`cut 0`, `grip 100%`, and reverse is exempt from `starved`,
+    `dumpedAtRest` and `lugging` since batch 37). At full torque `orderFor` writes `Mode::kNone`, so the game keeps
+    its own torque path and LSW is not in the way of it at all.
+
+    What the game does instead is reverse on the brake pedal, which is why `INPUT_VEH_MOVE_BACKWARD` sits in LSW's
+    own brake candidate list (`src/lsw_nat.cpp:89-90`). §9's rule covers this exactly: **the layer can take a
+    control away, it cannot hand one over.** ViceHook 0.3.3 offers `blockGameInput` and nothing that writes a
+    control *into* the game, so pressing the brake for the driver would mean forging an axis their foot is not on -
+    a stuck brake the moment the plugin dies, and the opposite of the rule that no button may be left logically
+    held. The sim already reads `in.brake` and deliberately does nothing with it, and that is still the right
+    answer: there is no write available that would make using it safe.
+
+    So batch 38 ships the closest thing the layer can reach, measured rather than assumed
+    (`src/lsw_sim.cpp`, the `does the game pull away in reverse?` block at the foot of `Sim::step`). When reverse
+    is meshed, the box has arrived at it, the clutch is up, the throttle is down and the car has not moved past
+    `cfg.standstillSpeed` for a second and a half, the plate reads `reverse - hold the brake to pull away` and the
+    line goes to `ViceHook.log` through the same path a refusal uses. It is reported once per attempt: the latch
+    clears when any term of the test stops holding, so getting out, switching manual off, taking the foot off the
+    gas or simply pulling away all re-arm it. A car that creeps off in reverse never sees the sentence, because
+    the speed term stops being true on the first frame it moves.
+
+    Tests: 4 new checks. The positive rig runs the real ask - pedal down at a standstill, `Action::kReverse`, the
+    box arriving at 0 - then brings the pedal up and puts the foot down, and asserts the sentence arrives and does
+    not arrive before the wait has elapsed. A second rig runs the identical sequence with the wheels turning and
+    asserts the sentence never comes. Both mutants were run: fire the report with no wait and the timing check and
+    the moving control both fail; drop the speed term and the moving control fails as well, along with fourteen
+    rigs that hold the gas while rolling. Suite: **1,795 assertions, all ten green**, up from 1,791.
+
+    Batch 38 is `419,840` bytes,
+    `b6562db38e9186aba716ec3c2b596fbc8ffcb5ecd6d61f6a40285bc5ed310495`. Not installed: `F:\VODKA\mods` was left
+    alone, so the field question this batch adds is whether the sentence appears on a car that will not pull away
+    and stays silent on one that does.
+
 ### When a press seems to do nothing
 
 `ViceHook.log` answers it in lines like these, each written once:

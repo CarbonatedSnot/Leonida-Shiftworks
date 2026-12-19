@@ -252,6 +252,11 @@ private:
     int prefer_ = 0;        // the question a box answered, asked first from then on
     bool standing_ = false;  // that answer is a standing arrangement, not a one-off experiment
     bool held_ = false;      // the last frame was spent in the seat with no box in hand
+    // Reverse is meshed, the clutch is up, the gas is down and the car has not moved: how long that has been
+    // true, and whether the driver has already been told about this attempt. See §9 - the game's backwards
+    // motion comes from the brake, which is a control this layer can take away but cannot hand over.
+    float revQuiet_ = 0;
+    bool revTold_ = false;
 };
 
 // Helpers the bridge and the tests both use.

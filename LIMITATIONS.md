@@ -377,6 +377,22 @@ Fully close the game before replacing the plugin; live unload with in-flight cal
   reliable alternative is the same lever the clutch screen already owns - keep the drivetrain apart, so the revs
   come up and the car does not move - which is what neutral now does from batch 29 and what a standstill launch
   hold would do in gear. That is not a brake, and the row should not be described as one.
+- **Reverse runs into the same wall, and batch 38 measures it instead of arguing about it.** GTA VI's backwards
+  motion comes from the brake pedal: `INPUT_VEH_MOVE_BACKWARD` sits in LSW's own brake candidate list
+  (`src/lsw_nat.cpp:89-90`), which is why the driver's report is "I have to use the brake button, the game's
+  reverse button, to make the car go backwards". Two rides on 2026-12-19 show LSW's reverse selection doing its
+  job and the car still not moving - `reverse - asked 0, in 1 wanting 1, allowed 1..1` and then `asked for 0, in
+  0 wanting 0, allowed 0..0, limiter 6, drive state 1 cut 0 clutch 1.00, rpm 924, throttle 1.00, grip 100%,
+  pedal 0%, settled`: the box in reverse, the clutch up, LSW's own torque at its whole, the throttle down, and
+  the car stationary at idle revs for the better part of a minute. A second car did the same, and there the only
+  interval in which it moved at all was one with no throttle and no torque behind it - the brake. The ratio table
+  was never the problem either: reverse already carries a negative ratio (`ratios 0:-2.85`), so the game holds
+  the number it needs and is not spending it on the throttle. Nothing in this layer can supply the control that
+  moves the car, so what ships is the sentence: when reverse is meshed, the clutch is up, the gas is down and the
+  car has not moved for a second and a half, the plate reads `reverse - hold the brake to pull away` and the same
+  line goes to `ViceHook.log` through the path a refusal uses, once per attempt. It is a statement about a
+  control the driver has, not a claim about one LSW can press, and a car that does pull away in reverse never
+  sees it.
 
 ## 10. What has not been tested
 

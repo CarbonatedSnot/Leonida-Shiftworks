@@ -412,6 +412,52 @@ int main() {
               "and stopped in first the same dump does kill it, so the gear is the only thing that differs");
     }
     {
+        // Reverse that meshes and never pulls away. Two live rides left the box in 0 with `allowed 0..0`, the
+        // clutch up and the gas down for the better part of a minute without either car moving, and the only
+        // thing that moved them was the brake - the control GTA VI reverses with, and one ViceHook 0.3.3 cannot
+        // press for the driver (§9). So the report is measured rather than assumed: it needs the box in reverse,
+        // the clutch up, the gas down and no motion for a second and a half. Take the timer out and the first
+        // check fails while the pedal is still coming up; drop the speed term and the control below fails.
+        auto meshedInReverse = [](World& w, float speed) {
+            w.in.speed = 0.2f;                    // a dog gear takes the wheels stopped, and only then
+            w.snap.engaged = w.snap.wanted = 2;
+            w.clutchIn();                         // the pedal is down before any gear will go in
+            w.in.action = Action::kReverse;
+            w.drive(0.3f);
+            w.snap.engaged = w.snap.wanted = 0;   // and the box has arrived at the gear it was sent to
+            w.in.action = Action::kNone;
+            w.in.clutch = 0.0f;                   // the pedal comes back up
+            w.in.throttle = 1.0f;                 // and the foot goes down on the gas
+            w.in.speed = speed;
+        };
+        World w;
+        meshedInReverse(w, 0.0f);
+        int told = -1;
+        for (int i = 0; i < 60 * 5; ++i) {
+            const Command c = w.drive(1.0f / 60.0f);
+            if (told < 0 && c.note && std::strstr(c.note, "hold the brake")) told = i;
+        }
+        check(told >= 0, "reverse meshed, clutch up and gas down with no motion reports what pulls the car away");
+        check(told >= 95, "and only once the wait has elapsed, not while the pedal is still coming up");
+        bool cameBack = false;
+        for (int i = 0; i < 60 * 3; ++i) {
+            const Command c = w.drive(1.0f / 60.0f);
+            if (c.note && std::strstr(c.note, "hold the brake")) cameBack = true;
+        }
+        check(!cameBack, "and it is said once per attempt, not for as long as the car stays stopped");
+        // The same rig with wheels turning: a car that pulls away in reverse is never told to hold the brake.
+        World v;
+        meshedInReverse(v, 0.0f);
+        v.drive(1.0f);  // a second of the same stopped state - inside the wait, not past it
+        v.in.speed = 3.0f;
+        bool toldMoving = false;
+        for (int i = 0; i < 60 * 3; ++i) {
+            const Command c = v.drive(1.0f / 60.0f);
+            if (c.note && std::strstr(c.note, "hold the brake")) toldMoving = true;
+        }
+        check(!toldMoving, "and a car that does pull away in reverse is never told to hold the brake");
+    }
+    {
         // The ladder the driver expects from the shift paddles: 3, 2, 1, N, R - and a speed the game
         // will not answer for is still allowed, because refusing everything unverifiable is how a mod
         // loses the car rather than saving it.

@@ -178,6 +178,15 @@ game's brake detent can walk backwards. Reverse, the one gear that needs the ped
 asked of the box the way every other change is. It used to be shut out of that by the two conditions of the ask
 (a gear at or above first, the clutch out), so a reverse tap went out as an order a live box was already known to
 ignore and the plate simply held the gear it was in.
+**And reverse still wants the brake.** The gear goes in - the box arrives at it and the range closes on it - but
+GTA VI's backwards motion comes from the brake pedal rather than the throttle: `INPUT_VEH_MOVE_BACKWARD` is one of
+the controls LSW's own brake list is built from, and two live rides left the car in reverse with the clutch up and
+the gas down for the better part of a minute without moving, the only interval either car moved being one with no
+throttle in it at all. ViceHook 0.3.3 has no export that writes a control *into* the game, so LSW cannot press the
+brake for you and will not forge an axis your foot is not on - that would be a stuck brake the moment the plugin
+dies. What it does instead is say so: once reverse is meshed, the clutch is up, the gas is down and the car has not
+moved for a second and a half, the plate reads `reverse - hold the brake to pull away` and the same line goes to
+`ViceHook.log`, once per attempt. A car that does pull away in reverse never sees it.
 While a shift is actually in progress the allowed range spans the gear the box is *in* as well as the
 one it was sent to, and closes behind it as it arrives; pinning both ends on the commanded gear is what
 made a box that had not finished the change sit in a state it cannot drive from, which is second gear

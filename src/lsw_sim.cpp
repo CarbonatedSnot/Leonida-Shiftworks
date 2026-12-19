@@ -248,6 +248,8 @@ Command Sim::step(float dt, const Gears& gears, const Snapshot& snap, const Inpu
     // not in, which is what a shift that never happens looks like from the saddle.
     if (held_) {
         held_ = false;
+        revQuiet_ = 0;
+        revTold_ = false;
         if (in.inVehicle && snap.valid && snap.engaged >= 0)
             selected_ = clampGear(snap.engaged, gears, cfg);
     }
@@ -277,6 +279,8 @@ Command Sim::step(float dt, const Gears& gears, const Snapshot& snap, const Inpu
         wantAge_ = 0;
         standing_ = false;  // the next vehicle has its own gearbox and gets asked from the start
         prefer_ = 0;        // ...including the order it is asked in, which belongs to the box being left
+        revQuiet_ = 0;      // and the reverse report belongs to the ride being left, not the next one
+        revTold_ = false;
         cmd.display = Display::kOff;
         cmd.torque = 1;
         cmd.note = noteAge_ > 0 ? note_ : "";
@@ -287,6 +291,8 @@ Command Sim::step(float dt, const Gears& gears, const Snapshot& snap, const Inpu
         cmd.display = Display::kOff;
         cmd.target = selected_;
         cmd.torque = torque_;
+        revQuiet_ = 0;
+        revTold_ = false;
         cmd.note = noteAge_ > 0 ? note_ : "";
         return cmd;  // the game's automatic gearbox drives; we touch nothing
     }
@@ -755,6 +761,31 @@ Command Sim::step(float dt, const Gears& gears, const Snapshot& snap, const Inpu
             note_ = "stalled";
             noteAge_ = 2000;
         }
+    }
+
+    // --- does the game pull away in reverse? ---------------------------------------------------
+    // Measured, never assumed: reverse is meshed, the clutch is up, the driver's foot is on the gas, and the
+    // car has not moved. Two live rides showed that exact state sitting still - the box in 0, `allowed 0..0`,
+    // grip 100%, throttle 1.00, revs at idle - and the only thing that ever moved either car was the brake,
+    // which is the control GTA VI reverses with. Nothing in ViceHook 0.3.3 writes a control *into* the game
+    // (§9), so LSW cannot press it for them and will not forge an axis they are not on; what it can do is
+    // stop leaving a driver holding a gas that does nothing. The wait is long enough that a car creeping off
+    // in reverse never sees it, and it is reported once per attempt rather than every frame of one.
+    constexpr float kReverseWait = 1.5f;  // seconds of full torque, gas down and no motion
+    const bool reverseSet = known && gears.reverse >= 0 && selected_ == gears.reverse &&
+                            snap.engaged == gears.reverse && !neutral_ && !stalled_ && !busy &&
+                            !unconfirmed_ && grindGear_ < 0 && torque_ >= 0.999f && in.throttle >= 0.5f &&
+                            in.speed >= 0 && in.speed <= cfg.standstillSpeed;
+    if (reverseSet) {
+        revQuiet_ += dt;
+        if (!revTold_ && revQuiet_ >= kReverseWait && noteAge_ <= 0) {
+            note_ = "reverse - hold the brake to pull away";
+            noteAge_ = 2500;
+            revTold_ = true;
+        }
+    } else {
+        revQuiet_ = 0;
+        revTold_ = false;
     }
 
     cmd.note = noteAge_ > 0 ? note_ : "";
