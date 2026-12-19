@@ -1,0 +1,8 @@
+build/
+*.obj
+*.o
+*.exe
+*.pdb
+*.ilk
+*.exp
+Thumbs.db
