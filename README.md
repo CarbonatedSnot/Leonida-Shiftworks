@@ -394,7 +394,7 @@ one above it, which is what makes the whole product testable with no game runnin
 
 ## Download
 
-Prebuilt plugin and the 300 plate sprites: [v0.9.1](https://github.com/CarbonatedSnot/Leonida-Shiftworks/releases/tag/v0.9.1) - `ShiftWorks.asi` (419,840 bytes) and `lsw-chrome.zip` (2,955,574 bytes). v0.9.1 is the reverse report: the gear goes in, and when the car still will not pull away the plate names the brake that does. Building from this tree with `tools/build.cmd` produces the same plugin; the release carries both SHA-256 hashes so you can tell a build from source apart from the shipped one.
+Prebuilt plugin and the 300 plate sprites: [v0.9.2](https://github.com/CarbonatedSnot/Leonida-Shiftworks/releases/tag/v0.9.2) - `ShiftWorks.asi` (419,840 bytes) and `lsw-chrome.zip` (2,955,574 bytes, unchanged since v0.9.0). v0.9.2 hangs every warning line under the gauge plate; v0.9.1 added the reverse report. Building from this tree with `tools/build.cmd` produces the same plugin; the release carries both SHA-256 hashes so you can tell a build from source apart from the shipped one.
 
 ## Credit
 
