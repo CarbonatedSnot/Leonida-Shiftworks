@@ -18,12 +18,10 @@ under whatever terms the ViceHook project ships it on.
 
 ## What this is running on
 
-There is no legal PC build of GTA 6 to write a mod for. LSW targets the Xbox Series build
-**1.0.2.1** running under the community layers that make modding that build possible
-(ViceHook for script-thread work, an inline hook for the gearbox). Everything LSW claims to
-know about the game is either taken from the Manual-6 project's reverse engineering, or proven
-at run time by the mod itself - and the difference between those two is stated out loud in the
-overlay, the log file and [LIMITATIONS.md](LIMITATIONS.md).
+LSW runs under ViceHook for script-thread work and an inline hook for the gearbox. Everything
+LSW claims to know about the game is either taken from the Manual-6 project's reverse
+engineering, or proven at run time by the mod itself - and the difference between those two is
+stated out loud in the overlay, the log file and [LIMITATIONS.md](LIMITATIONS.md).
 
 The consequence worth understanding before reading further: **the game exposes no transmission,
 clutch or RPM native at all.** There is nothing to call that says "put it in third". The only
@@ -397,6 +395,10 @@ one above it, which is what makes the whole product testable with no game runnin
 ## Download
 
 Prebuilt plugin and the 300 plate sprites: [v0.9.1](https://github.com/CarbonatedSnot/Leonida-Shiftworks/releases/tag/v0.9.1) - `ShiftWorks.asi` (419,840 bytes) and `lsw-chrome.zip` (2,955,574 bytes). v0.9.1 is the reverse report: the gear goes in, and when the car still will not pull away the plate names the brake that does. Building from this tree with `tools/build.cmd` produces the same plugin; the release carries both SHA-256 hashes so you can tell a build from source apart from the shipped one.
+
+## Credit
+
+This code is MIT-licensed and you may use it. What it is not is anonymous: the reverse engineering underneath it is Manual-6's and VIctory's, the plate art and the tagline belong to the driver, and every offset was earned off a live build. **If you use any of this code - the gearbox hook, the clutch model, the overlay - credit Leonida ShiftWorks and CarbonatedSnot**, in the repo you forked, the release you shipped, or an about screen. A name in a source header is enough; a link is better.
 
 ---
 
